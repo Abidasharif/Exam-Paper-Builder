@@ -1,1 +1,211 @@
-
+{
+  "name": "Matric English Exam Paper Generator with AI",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "529e0770-af79-4db7-baab-17ee75a4dc6f",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nodes\": [\n    {\n      \"parameters\": {\n        \"uiInterface\": \"form\",\n        \"inputs\": {\n          \"input\": [\n            {\n              \"id\": \"topic\",\n              \"name\": \"Topic\",\n              \"type\": \"string\",\n              \"default\": \"The Last Prophets Message\",\n              \"required\": true\n            },\n            {\n              \"id\": \"total_marks\",\n              \"name\": \"Total Marks\",\n              \"type\": \"number\",\n              \"default\": 50,\n              \"required\": true\n            },\n            {\n              \"id\": \"paper_type\",\n              \"name\": \"Paper Type\",\n              \"type\": \"options\",\n              \"options\": [\n                {\n                  \"name\": \"Subjective\",\n                  \"value\": \"Subjective\"\n                },\n                {\n                  \"name\": \"Objective\",\n                  \"value\": \"Objective\"\n                }\n              ],\n              \"default\": \"Subjective\"\n            }\n          ]\n        }\n      },\n      \"id\": \"1e2f3g4h\",\n      \"name\": \"Manual Trigger\",\n      \"type\": \"n8n-nodes-base.manualTrigger\",\n      \"typeVersion\": 1.1,\n      \"position\": [\n        200,\n        200\n      ]\n    },\n    {\n      \"parameters\": {\n        \"model\": \"gemini-1.5-flash\",\n        \"prompt\": \"=You are an expert English Teacher for Matric (10th Grade). \\n\\nCreate a {{ $json.paper_type }} English question paper.\\nTopic: {{ $json.topic }}\\nTotal Marks: {{ $json.total_marks }}\\n\\nInclude:\\n1. A brief comprehension passage based on the topic.\\n2. 5 Short questions.\\n3. A section for Grammar (Direct/Indirect or Active/Passive) related to the theme.\\n4. A long question/essay prompt.\\n\\nFormat the output with bold headings and clear numbering.\",\n        \"options\": {}\n      },\n      \"id\": \"5i6j7k8l\",\n      \"name\": \"Generate Question Paper\",\n      \"type\": \"n8n-nodes-google-gemini.googleGemini\",\n      \"typeVersion\": 1,\n      \"position\": [\n        420,\n        200\n      ],\n      \"credentials\": {\n        \"googleGeminiApi\": {\n          \"id\": \"YOUR_CREDENTIAL_ID\",\n          \"name\": \"Google Gemini API\"\n        }\n      }\n    }\n  ],\n  \"connections\": {\n    \"Manual Trigger\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Generate Question Paper\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    }\n  }\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "595987be-4813-4678-b03e-8170c720b55f",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const paperContent = $input.first().json.text;\nconst topic = $input.first().json.topic;\nconst totalMarks = $input.first().json.totalMarks;\nconst date = new Date().toLocaleDateString('en-GB');\n\nreturn {\n  title: 'Matric English Examination',\n  topic: topic,\n  date: date,\n  totalMarks: totalMarks,\n  content: paperContent,\n  fullPaper: `MATRIC ENGLISH EXAMINATION\\n\\nTopic: ${topic}\\nDate: ${date}\\nTotal Marks: ${totalMarks}\\n\\n${paperContent}`\n};"
+      },
+      "id": "4056da4c-72a6-401d-b2d2-b18f9eaa1649",
+      "name": "Format Paper Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "Store Paper",
+        "options": {}
+      },
+      "id": "3fc59770-d4da-4fd1-ab69-6ecafd88be02",
+      "name": "Store Paper to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "R1XYnBsLu2MDxAZb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1ToPa3lNvVJU25yYLEQ1JQGXMpaJXh7VF",
+        "title": "={{ $json.title }} - {{ $json.topic }}"
+      },
+      "id": "90e45fb3-bd9e-452f-9a69-0a61e3a197f9",
+      "name": "Create Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        208,
+        192
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "rNiJymF06GX8Hn0O",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ayeshasharif081@gmail.com",
+        "subject": "=Matric English Exam Paper - {{ $json.topic }}",
+        "emailType": "text",
+        "message": "={{ $json.fullPaper }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        368
+      ],
+      "id": "0efbe6d2-b7d1-4cdd-84b7-77bbd92cc575",
+      "name": "Send a message",
+      "webhookId": "b7c16a6c-96e1-4d77-8751-c376428381f0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jKIHLMt91wmUIeRX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a professional secondary school examiner. Create a Matric (10th Grade) English question paper on the topic: {{ $json.topic }}.\n\nThe paper must include:\n- Section A: Multiple Choice Questions (5 marks)\n- Section B: Short Answer Questions (15 marks)  \n- Section C: Grammar and Translation (10 marks)\n- Section D: Essay/Composition (20 marks)\n\nUse standard academic English. Total marks should be {{ $json.totalMarks }}. Format the output clearly with headings and proper numbering."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        192
+      ],
+      "id": "55095cb3-eb87-4624-9b78-1d4702bd03df",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9WWwJ5vm6qC7ky0q",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Paper Output": {
+      "main": [
+        [
+          {
+            "node": "Store Paper to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Google Doc",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Format Paper Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "878c3c66-a6d4-43fc-bb6f-1259447b53fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b4f6ad7a98b19ec05b674cd907d3481d06c5e77c6d7df6a193309d5c19a702b4"
+  },
+  "id": "wbU72zwzdMn7rX1i",
+  "tags": []
+}
